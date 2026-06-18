@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taller de Letras Pro 🚀 - Suite de Entrenamiento Ortográfico y Gramatical</title>
+    <style>
+        /* ==========================================================================
+           1. VARIABLES Y DISEÑO DEL SISTEMA (Estándar WCAG 2.1)
+           ========================================================================== */
+        :root {
+            --color-bg: #fdf2f8; 
+            --color-primary: #9d174d; 
+            --color-primary-light: #fce7f3; 
+            --color-secondary: #db2777; 
+            --color-accent: #f472b6; 
+            --color-text: #1e1b4b; 
+            --color-white: #ffffff;
+            --color-success: #15803d;
+            --color-success-bg: #f0fdf4;
+            --color-error: #b91c1c;
+            --color-error-bg: #fef2f2;
+            --color-warning: #a16207;
+            --color-warning-bg: #fefce8;
+            --font-main: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            --radius: 14px;
+            --shadow: 0 4px 6px -1px rgba(157, 23, 77, 0.1), 0 2px 4px -2px rgba(157, 23, 77, 0.1);
+        }
+
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .main-header { text-align: center; margin: 20px auto 40px auto; max-width: 800px; }
+        .main-header h1 { font-size: 2.4rem; color: var(--color-primary); margin-bottom: 8px; }
+        .main-header p { font-size: 1.1rem; color: #4d4454; }
+
+        .container { max-width: 1000px; margin: 0 auto; display: flex; flex-direction: column; gap: 40px; }
+
+        .card {
+            background: var(--color-white); border-radius: var(--radius); padding: 30px;
+            box-shadow: var(--shadow); border-top: 6px solid var(--color-secondary);
+        }
+        .card__title { color: var(--color-primary); margin-bottom: 8px; font-size: 1.5rem; }
+        .card__instructions { font-size: 0.95rem; color: #6b5a6c; margin-bottom: 20px; }
+
+        /* Botones y Componentes Comunes */
+        .btn {
+            padding: 10px 20px; border: none; border-radius: 8px; font-size: 0.95rem;
+            font-weight: 600; cursor: pointer; transition: all 0.2s ease;
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .btn--primary { background-color: var(--color-secondary); color: var(--color-white); }
+        .btn--primary:hover, .btn--primary:focus { background-color: var(--color-primary); outline: 3px solid var(--color-accent); }
+        .btn--primary:disabled { background-color: #cbd5e1; color: #64748b; cursor: not-allowed; }
+
+        .btn--option {
+            background-color: var(--color-primary-light); color: var(--color-primary);
+            border: 2px solid #fbcfe8; width: 100%; text-align: left; margin-bottom: 10px; 
+            padding: 14px; border-radius: 8px; font-family: inherit; font-size: 1rem;
+        }
+        .btn--option:hover, .btn--option:focus { background-color: #f9a8d4; color: var(--color-primary); outline: none; border-color: var(--color-secondary); }
+
+        .section-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; gap: 10px; }
+        .progress-text { font-weight: 600; color: #6b5a6c; font-size: 0.95rem; }
+
+        .feedback-box { margin-top: 20px; padding: 15px; border-radius: 8px; font-weight: 500; display: none; }
+        .feedback-box--success { display: block; background-color: var(--color-success-bg); color: var(--color-success); border-left: 4px solid var(--color-success); }
+        .feedback-box--error { display: block; background-color: var(--color-error-bg); color: var(--color-error); border-left: 4px solid var(--color-error); }
+
+        /* Actividad 1: Drag and Drop */
+        .draggable-container { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; min-height: 44px; }
+        .badge { background-color: var(--color-primary); color: var(--color-white); padding: 8px 16px; border-radius: 20px; font-weight: 600; cursor: grab; box-shadow: var(--shadow); }
+        .text-challenge { background-color: #fff1f2; padding: 20px; border-radius: var(--radius); font-size: 1.15rem; line-height: 2.4; border: 1px solid #fecdd3; margin-bottom: 20px; }
+        .drop-zone { display: inline-block; min-width: 130px; border-bottom: 2px dashed var(--color-secondary); background-color: #ffe4e6; text-align: center; padding: 0 8px; border-radius: 4px; color: var(--color-primary); font-weight: 600; }
+        .drop-zone--hover { background-color: #fbcfe8; }
+        .correct-answer { background-color: #d1e7dd !important; color: #0f5132 !important; border-bottom: 2px solid var(--color-success) !important; }
+        .incorrect-answer { background-color: #f8d7da !important; color: #842029 !important; border-bottom: 2px solid var(--color-error) !important; }
+
+        /* Actividad 2: Escritor Autónomo */
+        .input-wrapper-inline { display: inline-flex; align-items: center; gap: 4px; vertical-align: middle; margin: 0 4px; position: relative; }
+        .input-connector { width: 160px; height: 36px; padding: 0 8px; border: 2px solid #f9a8d4; border-radius: 6px; font-family: inherit; font-size: 1.05rem; color: var(--color-primary); font-weight: 600; text-align: center; }
+        .input-connector--correct { border-color: var(--color-success) !important; background-color: var(--color-success-bg) !important; color: var(--color-success) !important; }
+        .input-connector--incorrect { border-color: var(--color-error) !important; background-color: var(--color-error-bg) !important; color: var(--color-error) !important; }
+        .btn-hint { background-color: var(--color-primary-light); color: var(--color-primary); border: 1px solid #fbcfe8; border-radius: 50%; width: 24px; height: 24px; font-size: 0.8rem; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+        .hint-tooltip { visibility: hidden; background-color: var(--color-text); color: #fff; text-align: center; border-radius: 6px; padding: 6px 10px; position: absolute; z-index: 10; bottom: 125%; left: 50%; transform: translateX(-50%); font-size: 0.85rem; width: 180px; opacity: 0; transition: opacity 0.2s; font-weight: normal; }
+        .btn-hint:focus + .hint-tooltip, .btn-hint:hover + .hint-tooltip { visibility: visible; opacity: 1; }
+
+        /* Actividad 3: Quiz */
+        .quiz-container { min-height: 150px; }
+        .quiz-question { font-size: 1.2rem; font-weight: 600; margin-bottom: 15px; background: #fff1f2; padding: 15px; border-radius: 8px; border-left: 4px solid var(--color-accent); }
+        .btn--correct { background-color: #22c55e !important; color: white !important; }
+        .btn--incorrect { background-color: #ef4444 !important; color: white !important; }
+        .results-display { text-align: center; padding: 20px; }
+        .results-score { font-size: 3rem; font-weight: bold; color: var(--color-secondary); margin: 10px 0; }
+
+        /* Actividad 4: Estructura Tabular de Corrección */
+        .table-container { max-height: 480px; overflow-y: auto; border: 1px solid #fbcfe8; border-radius: 8px; padding: 5px; }
+        .table-ortho { width: 100%; border-collapse: separate; border-spacing: 0 10px; }
+        .table-ortho th { background-color: var(--color-primary-light); color: var(--color-primary); padding: 12px; text-align: left; font-weight: 600; font-size: 0.95rem; border-radius: 4px; position: sticky; top: 0; z-index: 2; }
+        .table-ortho td { padding: 12px; background-color: #fff5f5; vertical-align: middle; font-size: 1.05rem; }
+        .table-ortho tr td:first-child { font-weight: bold; color: var(--color-error); border-left: 4px solid var(--color-accent); border-radius: 6px 0 0 6px; width: 25%; }
+        .table-ortho tr td:nth-child(2) { width: 30%; }
+        .table-ortho tr td:last-child { border-radius: 0 6px 6px 0; font-size: 0.9rem; color: #4d4454; }
+
+        .input-table-correct { width: 100%; padding: 8px 12px; border: 2px solid #cbd5e1; border-radius: 6px; font-family: inherit; font-size: 1rem; transition: all 0.2s ease; font-weight: 500; }
+        .input-table-correct:focus { border-color: var(--color-secondary); outline: none; box-shadow: 0 0 0 3px rgba(219, 39, 119, 0.15); }
+        .input-table-correct--ok { border-color: var(--color-success) !important; background-color: var(--color-success-bg); color: var(--color-success); }
+        .input-table-correct--err { border-color: var(--color-error) !important; background-color: var(--color-error-bg); color: var(--color-error); }
+
+        .badge-rule { display: inline-block; background-color: var(--color-white); border: 1px solid #fecdd3; padding: 6px 10px; border-radius: 6px; line-height: 1.4; }
+
+        /* Actividad 5: Taller de Redacción Creativa */
+        .writing-grid { display: flex; flex-direction: column; gap: 20px; margin-top: 15px; }
+        .writing-section { background: #fff5f5; border: 1px solid #fbcfe8; border-radius: var(--radius); padding: 20px; position: relative; }
+        .writing-section--inicio { border-left: 6px solid #e11d48; }
+        .writing-section--nudo { border-left: 6px solid #d946ef; }
+        .writing-section--final { border-left: 6px solid #2563eb; }
+        .writing-label { font-size: 1.1rem; font-weight: bold; color: var(--color-primary); display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+        .writing-pauta { font-size: 0.88rem; color: #4d4454; font-style: italic; margin-bottom: 10px; display: block; background: var(--color-white); padding: 8px 12px; border-radius: 6px; border: 1px dashed #f472b6; }
+        .writing-textarea { width: 100%; min-height: 120px; padding: 12px; border: 2px solid #cbd5e1; border-radius: 8px; font-family: inherit; font-size: 1rem; resize: vertical; color: var(--text); }
+        .writing-textarea:focus { border-color: var(--color-secondary); outline: none; box-shadow: 0 0 0 3px rgba(219, 39, 119, 0.2); }
+        .writing-counter { text-align: right; font-size: 0.85rem; color: #6b5a6c; margin-top: 5px; font-weight: 500; }
+
+        /* ==========================================================================
+           NUEVOS ESTILOS: CERTIFICADO DE RENDIMIENTO Y RÚBRICA
+           ========================================================================== */
+        .certificate-box {
+            border: 4px double var(--color-primary); background: #fff; padding: 35px;
+            border-radius: var(--radius); position: relative; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        }
+        .certificate-header h3 { font-size: 1.8rem; color: var(--color-primary); margin-bottom: 5px; }
+        .certificate-seal { font-size: 2.5rem; margin: 15px 0; }
+        
+        .rubric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; text-align: left; margin-top: 25px; }
+        .rubric-col { padding: 15px; border-radius: 8px; }
+        .rubric-col--strengths { background-color: var(--color-success-bg); border: 1px solid #bbf7d0; }
+        .rubric-col--improvements { background-color: var(--color-warning-bg); border: 1px solid #fef08a; }
+        .rubric-col h4 { color: var(--color-text); margin-bottom: 10px; font-size: 1.1rem; display: flex; align-items: center; gap: 8px; }
+        
+        .rubric-list { list-style: none; }
+        .rubric-list li { margin-bottom: 8px; font-size: 0.95rem; line-height: 1.4; padding-left: 15px; position: relative; }
+        .rubric-list li::before { content: "•"; position: absolute; left: 0; font-weight: bold; }
+        .rubric-col--strengths .rubric-list li::before { color: var(--color-success); }
+        .rubric-col--improvements .rubric-list li::before { color: var(--color-warning); }
+
+        /* Asistente de Voz */
+        .voice-chat-toggle { position: fixed; bottom: 25px; right: 25px; z-index: 1000; background-color: var(--color-secondary); color: white; border: none; border-radius: 50px; padding: 15px 24px; font-weight: bold; box-shadow: 0 10px 25px rgba(219,39,119,0.4); cursor: pointer; }
+        .voice-sidebar { position: fixed; top: 0; right: -420px; width: 400px; height: 100%; background-color: white; box-shadow: -5px 0 25px rgba(0,0,0,0.1); z-index: 1010; transition: right 0.4s ease; display: flex; flex-direction: column; }
+        .voice-sidebar--open { right: 0; }
+        .voice-sidebar__header { padding: 20px; background-color: var(--color-primary-light); display: flex; justify-content: space-between; align-items: center; }
+        .voice-sidebar__close { background: none; border: none; font-size: 1.4rem; cursor: pointer; color: var(--color-primary); font-weight: bold; }
+        .voice-sidebar__frame { flex: 1; width: 100%; border: none; }
+        .main-footer { text-align: center; margin-top: 40px; padding: 20px; color: #6b5a6c; font-size: 0.9rem; }
+
+        @media (max-width: 768px) {
+            body { padding: 10px; }
+            .table-ortho, .table-ortho tbody, .table-ortho tr, .table-ortho td { display: block; width: 100% !important; }
+            .table-ortho th { display: none; }
+            .table-ortho td { border-radius: 0 !important; border: none !important; padding: 8px 12px; }
+            .table-ortho tr { background-color: #fff5f5; margin-bottom: 15px; border-radius: 8px; border-left: 4px solid var(--color-secondary); padding-bottom: 10px; }
+            .rubric-grid { grid-template-columns: 1fr; }
+            .voice-sidebar { width: 100%; right: -100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="main-header">
+        <h1>Taller de Letras Pro 🚀</h1>
+        <p>Plataforma intensiva de ejercitación ortográfica, morfológica y conectores semánticos.</p>
+    </header>
+
+    <main class="container">
+        
+        <section class="card" id="sec-conectores" aria-labelledby="t-conectores">
+            <h2 id="t-conectores" class="card__title">1. El Rompecabezas de Conectores</h2>
+            <p class="card__instructions">Completa el texto arrastrando los conectores lógicos a las casillas correspondientes.</p>
+            
+            <div class="draggable-container" id="badge-wrapper" role="group" aria-label="Conectores disponibles"></div>
+            <div class="text-challenge" id="text-container"></div>
+            
+            <div class="section-nav">
+                <button class="btn btn--primary" id="btn-verify-conectores">Verificar Bloques</button>
+                <span class="progress-text" id="nav-info-conectores">Cargando...</span>
+                <button class="btn btn--primary" id="btn-next-conectores" disabled>Siguiente &rarr;</button>
+            </div>
+            <div id="feed-conectores" class="feedback-box" role="status" aria-live="polite"></div>
+        </section>
+
+        <section class="card" id="sec-autonomo" aria-labelledby="t-autonomo">
+            <h2 id="t-autonomo" class="card__title">2. Desafío: El Escritor Autónomo</h2>
+            <p class="card__instructions">Lee la idea y escribe el conector pertinente. Presiona el botón (?) para obtener una pista del tipo de conector.</p>
+            
+            <form id="form-autonomo" novalidate>
+                <div class="text-challenge" id="autonomo-container"></div>
+                <div class="section-nav">
+                    <button type="submit" class="btn btn--primary" id="btn-verify-autonomo">Verificar Redacción</button>
+                    <span class="progress-text" id="nav-info-autonomo">Cargando...</span>
+                    <button type="button" class="btn btn--primary" id="btn-next-autonomo" disabled>Siguiente Reto &rarr;</button>
+                </div>
+            </form>
+            <div id="feed-autonomo" class="feedback-box" role="status" aria-live="polite"></div>
+        </section>
+
+        <section class="card" id="sec-ortografia" aria-labelledby="t-ortografia">
+            <h2 id="t-ortografia" class="card__title">3. Detective de Ortografía</h2>
+            <p class="card__instructions">Identifica y presiona la opción correcta para consolidar tus reglas de ortografía.</p>
+            
+            <div class="quiz-container" id="quiz-wrapper"></div>
+            <div id="feed-ortografia" class="feedback-box" role="status" aria-live="polite"></div>
+            <div class="section-nav" style="margin-top:15px;">
+                <span class="progress-text" id="nav-info-ortografia">Cargando...</span>
+                <button class="btn btn--primary" id="btn-next-quiz" style="display:none;">Siguiente Pregunta &rarr;</button>
+            </div>
+        </section>
+
+        <section class="card" id="sec-laboratorio" aria-labelledby="t-laboratorio">
+            <h2 id="t-laboratorio" class="card__title">4. Laboratorio de Corrección Avanzada (Maratón)</h2>
+            <p class="card__instructions">A continuación tienes una lista masiva de palabras con errores frecuentes. Escribe la palabra perfectamente corregida en la casilla del frente.</p>
+            
+            <form id="form-laboratorio" novalidate>
+                <div class="table-container">
+                    <table class="table-ortho" aria-label="Lista de corrección ortográfica">
+                        <thead>
+                            <tr>
+                                <th scope="col">Palabra con Error</th>
+                                <th scope="col">Tu Corrección (Escríbela en frente)</th>
+                                <th scope="col">Diagnóstico / Regla</th>
+                            </tr>
+                        </thead>
+                        <tbody id="laboratorio-tbody">
+                            </tbody>
+                    </table>
+                </div>
+
+                <div class="section-nav" style="margin-top: 20px;">
+                    <button type="submit" class="btn btn--primary" id="btn-verify-laboratorio">Corregir Lista Completa</button>
+                    <div id="laboratorio-score" class="progress-text" aria-live="polite">Palabras resueltas: 0 / 0</div>
+                </div>
+            </form>
+            <div id="feed-laboratorio" class="feedback-box" role="status" aria-live="polite"></div>
+        </section>
+
+        <section class="card" id="sec-redaccion" aria-labelledby="t-redaccion">
+            <h2 id="t-redaccion" class="card__title">5. Taller de Redacción Creativa: Mi Propia Historia</h2>
+            <p class="card__instructions">¡Llegó el momento de ser autor! Escribe una historia corta utilizando de forma correcta las reglas ortográficas y los conectores lógicos que practicaste en el taller.</p>
+            
+            <form id="form-redaccion" novalidate>
+                <div class="writing-grid">
+                    <div class="writing-section writing-section--inicio">
+                        <label class="writing-label" for="write-inicio">🎬 El Inicio de tu Historia</label>
+                        <span class="writing-pauta">💡 <b>Pauta:</b> Presenta el lugar, el tiempo y los personajes principales. (Ej: "En primer lugar...", "Hace mucho tiempo...", "Al principio...").</span>
+                        <textarea class="writing-textarea" id="write-inicio" placeholder="Escribe aquí el planteamiento de tu cuento..." required></textarea>
+                        <div class="writing-counter" id="count-inicio" aria-live="polite">Palabras: 0</div>
+                    </div>
+
+                    <div class="writing-section writing-section--nudo">
+                        <label class="writing-label" for="write-nudo">⚡ El Nudo (El Problema o Conflicto)</label>
+                        <span class="writing-pauta">💡 <b>Pauta:</b> Introduce una dificultad o un suceso inesperado que cambie la situación. (Ej: "Sin embargo...", "De repente...", "Por el contrario...").</span>
+                        <textarea class="writing-textarea" id="write-nudo" placeholder="Escribe aquí el nudo o el gran problema..." required></textarea>
+                        <div class="writing-counter" id="count-nudo" aria-live="polite">Palabras: 0</div>
+                    </div>
+
+                    <div class="writing-section writing-section--final">
+                        <label class="writing-label" for="write-final">🏁 El Desenlace (El Final)</label>
+                        <span class="writing-pauta">💡 <b>Pauta:</b> Explica cómo se resuelve el problema planteado en el nudo. (Ej: "Por lo tanto...", "En consecuencia...", "Finalmente...").</span>
+                        <textarea class="writing-textarea" id="write-final" placeholder="Escribe aquí cómo termina tu relato..." required></textarea>
+                        <div class="writing-counter" id="count-final" aria-live="polite">Palabras: 0</div>
+                    </div>
+                </div>
+
+                <div class="section-nav" style="margin-top: 25px;">
+                    <button type="submit" class="btn btn--primary" id="btn-verify-redaccion">Evaluar Redacción e Imprimir Certificado</button>
+                    <span class="progress-text" id="nav-info-redaccion">Campos completados: 0 / 3</span>
+                </div>
+            </form>
+            <div id="feed-redaccion" class="feedback-box" role="status" aria-live="polite"></div>
+        </section>
+
+        <section class="card" id="sec-certificado" style="display: none;">
+            <div class="certificate-box">
+                <div class="certificate-header">
+                    <h3>🏆 CERTIFICADO DE LOGROS DIGITAL</h3>
+                    <p>Reporte Oficial de Competencias Ortográficas y Sintácticas</p>
+                </div>
+                
+                <div class="certificate-seal">🎓</div>
+                
+                <div id="certificate-intro"></div>
+
+                <div class="rubric-grid">
+                    <div class="rubric-col rubric-col--strengths">
+                        <h4>🟢 Fortalezas (Logros Alcanzados)</h4>
+                        <ul class="rubric-list" id="list-strengths"></ul>
+                    </div>
+                    <div class="rubric-col rubric-col--improvements">
+                        <h4>🟡 Áreas de Mejora y Rúbrica</h4>
+                        <ul class="rubric-list" id="list-improvements"></ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <button class="voice-chat-toggle" id="open-voice-btn" aria-haspopup="dialog" aria-label="Abrir asistente de voz">💬 Asistente de Voz AI</button>
+    <div class="voice-sidebar" id="voice-sidebar" role="dialog" aria-modal="true" aria-labelledby="v-title">
+        <div class="voice-sidebar__header">
+            <h3 id="v-title">Agente de Voz Pedagógico</h3>
+            <button class="voice-sidebar__close" id="close-voice-btn" aria-label="Cerrar panel">&times;</button>
+        </div>
+        <iframe class="voice-sidebar__frame" src="https://www.jotform.com/agent/019edb92007472939003e5620806ec709be3" allow="microphone" title="Asistente de voz interactivo"></iframe>
+    </div>
+
+    <footer class="main-footer">
+        <p>&copy; 2026 Taller de Letras Pro - Banco de Actividades Extensivo Automatizado con Módulo Creativo.</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            /* GLOBALES PARA RÚBRICA Y SEGUIMIENTO DE ERRORES */
+            let erroresConectores = 0;
+            let erroresAutonomo = 0;
+            let erroresQuiz = 0;
+            let erroresLaboratorio = 0;
+            let redaccionEvaluada = false;
+
+            /* ==========================================================================
+               BANCO DE DATOS MULTIPLICADO (MÁS DE 35 ACTIVIDADES TOTALES DE ALTA CALIDAD)
+               ========================================================================== */
+            const DB_CONECTORES = [
+                {
+                    texto: `<span class="drop-zone" id="dz-0" tabindex="0">¿?</span> queremos programar, necesitamos lógica. Tenemos la idea; <span class="drop-zone" id="dz-1" tabindex="0">¿?</span> hace falta diseñar el código. <span class="drop-zone" id="dz-2" tabindex="0">¿?</span>, ¡a trabajar!`,
+                    opciones: ["En primer lugar", "sin embargo", "Por lo tanto"], respuestas: ["En primer lugar", "sin embargo", "Por lo tanto"]
+                },
+                {
+                    texto: `Hacer deporte es saludable, <span class="drop-zone" id="dz-0" tabindex="0">¿?</span> fortalece los músculos. <span class="drop-zone" id="dz-1" tabindex="0">¿?</span>, hay que calentar antes, <span class="drop-zone" id="dz-2" tabindex="0">¿?</span> podríamos sufrir una lesión grave.`,
+                    opciones: ["ya que", "No obstante", "de lo contrario"], respuestas: ["ya que", "No obstante", "de lo contrario"]
+                },
+                {
+                    texto: `El agua se evaporó <span class="drop-zone" id="dz-0" tabindex="0">¿?</span> las altas temperaturas. El lago se secó por completo; <span class="drop-zone" id="dz-1" tabindex="0">¿?</span>, la fauna local migró hacia los ríos altos. <span class="drop-zone" id="dz-2" tabindex="0">¿?</span> se decretó estado de emergencia climática.`,
+                    opciones: ["debido a", "en consecuencia", "Por esta razón"], respuestas: ["debido a", "en consecuencia", "Por esta razón"]
+                },
+                {
+                    texto: `Preparar pasteles requiere precisión, <span class="drop-zone" id="dz-0" tabindex="0">¿?</span> debes pesar cada ingrediente al gramo. <span class="drop-zone" id="dz-1" tabindex="0">¿?</span>, precalienta el horno con paciencia, <span class="drop-zone" id="dz-2" tabindex="0">¿?</span> la masa no subirá con el calor súbito.`,
+                    opciones: ["es decir,", "En segundo lugar,", "puesto que"], respuestas: ["es decir,", "En segundo lugar,", "puesto que"]
+                },
+                {
+                    texto: `Estudiar historia nos ayuda a entender el presente, <span class="drop-zone" id="dz-0" tabindex="0">¿?</span> nos permite analizar los errores humanos del ayer. <span class="drop-zone" id="dz-1" tabindex="0">¿?</span>, no todo es memorizar fechas antiguas; <span class="drop-zone" id="dz-2" tabindex="0">¿?</span>, se trata de comprender procesos sociales complejos.`,
+                    opciones: ["además", "Sin embargo,", "por el contrario"], respuestas: ["además", "Sin embargo,", "por el contrario"]
+                }
+            ];
+
+            const DB_AUTONOMO = [
+                {
+                    template: `Diseñar aplicaciones requiere lógica clara; <span id="slot-auto-0"></span>, es fundamental estructurar los estilos de manera organizada. <span id="slot-auto-1"></span>, el producto final será robusto y visualmente atractivo.`,
+                    validaciones: [
+                        { regex: /^(además|asimismo|en segundo lugar|por otra parte|igualmente)$/i, tipo: "Conector de Adición", pista: "Suma una nueva idea con igual importancia." },
+                        { regex: /^(de este modo|así|por lo tanto|de esta manera|en consecuencia)$/i, tipo: "Conector de Causa-Efecto", pista: "Introduce el resultado directo de realizar los pasos." }
+                    ]
+                },
+                {
+                    template: `Las abejas polinizan una gran cantidad de cultivos alimenticios globales; <span id="slot-auto-0"></span>, su población ha disminuido drásticamente por el uso indiscriminado de pesticidas. <span id="slot-auto-1"></span>, la seguridad alimentaria de todo el planeta está bajo una seria amenaza latente.`,
+                    validaciones: [
+                        { regex: /^(sin embargo|no obstante|pero|a pesar de ello)$/i, tipo: "Conector de Oposición", pista: "Genera un fuerte contraste u objeción a la primera premisa." },
+                        { regex: /^(por consiguiente|por lo tanto|por ende|en consecuencia)$/i, tipo: "Conector de Consecuencia", pista: "Introduce el efecto o conclusión derivada del peligro." }
+                    ]
+                },
+                {
+                    template: `Para dominar un instrumento musical como el violín, se requiere constancia diaria; <span id="slot-auto-0"></span>, resulta indispensable contar con la guía pedagógica de un tutor calificado. <span id="slot-auto-1"></span> de coordinar los movimientos de las manos, el músico debe educar su oído interno.`,
+                    validaciones: [
+                        { regex: /^(asimismo|además|también|por otra parte)$/i, tipo: "Conector de Adición o Continuidad", pista: "Añade otro requisito esencial para aprender el instrumento." },
+                        { regex: /^(antes|además|aparte)$/i, tipo: "Conector de Restricción/Ampliación", pista: "Introduce la expresión 'Aparte de' o 'Además de' coordinar..." }
+                    ]
+                },
+                {
+                    template: `El Imperio Romano expandió sus fronteras por toda Europa y el Mediterráneo; <span id="slot-auto-0"></span> construyó una sofisticada red de calzadas de piedra que conectaba las provincias. <span id="slot-auto-1"></span>, la centralización extrema y la crisis económica interna debilitaron las legiones de forma irreversible.`,
+                    validaciones: [
+                        { regex: /^(además|asimismo|también|inclusive)$/i, tipo: "Conector de Adición", pista: "Agrega otro logro monumental del imperio antiguo." },
+                        { regex: /^(tiempo después|posteriormente|más adelante|sin embargo|no obstante)$/i, tipo: "Conector de Tiempo u Oposición", pista: "Muestra el contraste histórico que desencadenó su posterior caída." }
+                    ]
+                },
+                {
+                    template: `El entrenamiento de fuerza previene la pérdida de masa ósea en la vejez; <span id="slot-auto-0"></span> optimiza de forma notable las funciones metabólicas basales. <span id="slot-auto-1"></span>, los profesionales médicos recomiendan incorporarlo en las rutinas de adultos mayores al menos dos veces por semana.`,
+                    validaciones: [
+                        { regex: /^(del mismo modo|asimismo|además|igualmente)$/i, tipo: "Conector de Similitud o Adición", pista: "Añade un beneficio orgánico equivalente." },
+                        { regex: /^(por esta razón|por lo tanto|en consecuencia|por ende)$/i, tipo: "Conector Conclusivo", pista: "Señala el motivo por el cual los doctores formulan esta indicación." }
+                    ]
+                }
+            ];
+
+            const DB_ORTOGRAFIA = [
+                { q: "Los científicos ________ pruebas en el laboratorio ayer.", opt: ["tubieron", "tuvieron"], ok: "tuvieron", feed: "El verbo 'tener' usa 'v' en el pretérito perfecto simple." },
+                { q: "Es indispensable que ella ________ la ventana para ventilar.", opt: ["habra", "abra"], ok: "abra", feed: "'Abra' es del verbo abrir. 'Habrá' con hache es del verbo haber." },
+                { q: "El carpintero cortó un ________ de metal rígido para el soporte.", opt: ["tubo", "tuvo"], ok: "tubo", feed: "'Tubo' con 'b' refiere al objeto cilíndrico hueco." },
+                { q: "¡Ojalá ________ venido más temprano a la conferencia!", opt: ["hayan", "haigan"], ok: "hayan", feed: "La forma legítima del verbo haber en subjuntivo es 'hayan'. 'Haigan' es incorrecto." },
+                { q: "El atleta corrió rápido; ________ no logró clasificar a la final.", opt: ["así mismo", "sin embargo"], ok: "sin embargo", feed: "Usamos 'sin embargo' para introducir un contraste directo." },
+                { q: "El agua está hirviendo, apaga la estufa ________ se tire.", opt: ["antes de que", "antier de que"], ok: "antes de que", feed: "Locución temporal correcta de uso común." },
+                { q: "El joven ________ la leña seca al fondo del cobertizo.", opt: ["echo", "hecho"], ok: "echo", feed: "'Echo' proviene del verbo echar (tirar/depositar); 'hecho' es del verbo hacer." },
+                { q: "Mañana iremos a acampar ________ del pronóstico de lluvia.", opt: ["a pesar", "ha pesar"], ok: "a pesar", feed: "La locución concesiva se escribe siempre separada y sin hache." },
+                { q: "Ella se siente muy ________ tras ganar la mención de honor.", opt: ["felíz", "feliz"], ok: "feliz", feed: "Las palabras agudas que finalizan en la letra 'z' carecen de tilde." },
+                { q: "Por favor, limpia el espejo para ver bien el ________.", opt: ["rreflejo", "reflejo"], ok: "reflejo", feed: "La 'r' inicial o intermedia tras consonante suena fuerte pero se escribe simple." }
+            ];
+
+            const DB_LABORATORIO = [
+                { incorrecta: "tubo", correcta: "tuvo", regla: "Forma del verbo 'tener'. Se escribe con 'v' en el pretérito." },
+                { incorrecta: "bino", correcta: "vino", regla: "Forma del verbo 'venir'. Se escribe con 'v' inicial." },
+                { incorrecta: "hiso", correcta: "hizo", regla: "Proviene del verbo 'hacer'. Se escribe con 'h' y con 'z'." },
+                { incorrecta: "felíz", correcta: "feliz", regla: "Palabra aguda terminada en 'z' no se tilda." },
+                { incorrecta: "ager", correcta: "ayer", regla: "El adverbio temporal se escribe con la consonante 'y'." },
+                { incorrecta: "habra", correcta: "abra", regla: "Del verbo 'abrir' se escribe sin 'h' inicial." },
+                { incorrecta: "estavamos", correcta: "estábamos", regla: "Copretérito del verbo estar. Lleva 'b' y tilde por ser esdrújula." },
+                { incorrecta: "atravez", correcta: "a través", regla: "Locución prepositiva que se escribe en dos palabras y con 's'." },
+                { incorrecta: "llendo", correcta: "yendo", regla: "El gerundio del verbo 'ir' se escribe exclusivamente con 'y'." },
+                { incorrecta: "aser", correcta: "hacer", regla: "El infinitivo requiere 'h' inicial y se escribe con 'c'." },
+                { incorrecta: "hai", correcta: "hay", regla: "Forma impersonal del verbo haber. Se escribe con 'h' e 'y' final." },
+                { incorrecta: "cojieron", correcta: "cogieron", regla: "Del verbo 'coger'. Ante 'e', 'i' conserva la 'g' del infinitivo." },
+                { incorrecta: "valla", correcta: "vaya", regla: "Subjuntivo del verbo 'ir'. Se escribe con 'v' y con 'y'." },
+                { incorrecta: "hormiga", correcta: "hormiga", regla: "Palabra con sonido inicial mudo, requiere 'h' obligatoria." },
+                { incorrecta: "ecatombes", correcta: "hecatombes", regla: "Sustantivo de origen griego que se escribe con 'h' inicial." }
+            ];
+
+            /* ==========================================================================
+               LÓGICA ACTIVIDAD 1: ROMPECABEZAS DRAG & DROP
+               ========================================================================== */
+            let idxCone = 0;
+            const badgeWrapper = document.getElementById('badge-wrapper');
+            const textContainer = document.getElementById('text-container');
+            const btnVerifyCone = document.getElementById('btn-verify-conectores');
+            const btnNextCone = document.getElementById('btn-next-conectores');
+            const feedCone = document.getElementById('feed-conectores');
+            const navInfoCone = document.getElementById('nav-info-conectores');
+
+            function loadConectores() {
+                feedCone.style.display = "none"; 
+                btnNextCone.disabled = true;
+                const data = DB_CONECTORES[idxCone];
+                navInfoCone.textContent = `Texto ${idxCone + 1} de ${DB_CONECTORES.length}`;
+                textContainer.innerHTML = data.texto; 
+                badgeWrapper.innerHTML = "";
+                
+                const shuffled = [...data.opciones].sort(() => Math.random() - 0.5);
+                shuffled.forEach((opt, i) => {
+                    const badge = document.createElement('span');
+                    badge.className = 'badge'; badge.textContent = opt; badge.draggable = true;
+                    badge.id = `b-${idxCone}-${i}`;
+                    badge.addEventListener('dragstart', (e) => e.dataTransfer.setData('text/plain', e.target.id));
+                    badgeWrapper.appendChild(badge);
+                });
+
+                textContainer.querySelectorAll('.drop-zone').forEach(zone => {
+                    zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('drop-zone--hover'); });
+                    zone.addEventListener('dragleave', () => zone.classList.remove('drop-zone--hover'));
+                    zone.addEventListener('drop', (e) => {
+                        e.preventDefault(); zone.classList.remove('drop-zone--hover');
+                        const dragId = e.dataTransfer.getData('text/plain');
+                        const dragged = document.getElementById(dragId);
+                        const txt = dragged ? dragged.textContent : window.draggedTextSelected;
+                        zone.textContent = txt; zone.setAttribute('data-ans', txt);
+                    });
+                });
+            }
+            badgeWrapper.addEventListener('dragstart', (e) => { window.draggedTextSelected = e.target.textContent; });
+
+            btnVerifyCone.addEventListener('click', () => {
+                const zones = textContainer.querySelectorAll('.drop-zone');
+                const data = DB_CONECTORES[idxCone];
+                let hits = 0;
+                zones.forEach((zone, i) => {
+                    if(zone.getAttribute('data-ans') === data.respuestas[i]) { zone.className = "drop-zone correct-answer"; hits++; }
+                    else { zone.className = "drop-zone incorrect-answer"; erroresConectores++; }
+                });
+                if(hits === data.respuestas.length) {
+                    feedCone.textContent = "🎉 ¡Perfecto! Bloques coordinados de manera idónea.";
+                    feedCone.className = "feedback-box feedback-box--success"; btnNextCone.disabled = false;
+                } else { feedCone.textContent = "❌ El orden lógico no concuerda."; feedCone.className = "feedback-box feedback-box--error"; }
+                actualizarCertificado();
+            });
+            btnNextCone.addEventListener('click', () => { idxCone = (idxCone + 1) % DB_CONECTORES.length; loadConectores(); });
+
+            /* ==========================================================================
+               LÓGICA ACTIVIDAD 2: ESCRITOR AUTÓNOMO
+               ========================================================================== */
+            let idxAuto = 0;
+            const formAutonomo = document.getElementById('form-autonomo');
+            const autonomoContainer = document.getElementById('autonomo-container');
+            const btnVerifyAuto = document.getElementById('btn-verify-autonomo');
+            const btnNextAuto = document.getElementById('btn-next-autonomo');
+            const feedAuto = document.getElementById('feed-autonomo');
+            const navInfoAuto = document.getElementById('nav-info-autonomo');
+
+            function loadAutonomo() {
+                feedAuto.style.display = "none"; btnNextAuto.disabled = true; btnVerifyAuto.disabled = false;
+                const data = DB_AUTONOMO[idxAuto];
+                navInfoAuto.textContent = `Reto ${idxAuto + 1} de ${DB_AUTONOMO.length}`;
+                autonomoContainer.innerHTML = data.template;
+
+                data.validaciones.forEach((val, i) => {
+                    const slot = document.getElementById(`slot-auto-${i}`);
+                    if (slot) {
+                        slot.innerHTML = `
+                            <span class="input-wrapper-inline">
+                                <input type="text" class="input-connector" id="input-auto-user-${i}" placeholder="Escribe...">
+                                <button type="button" class="btn-hint">?</button>
+                                <span class="hint-tooltip"><b>Tipo:</b> ${val.tipo}</span>
+                            </span>
+                        `;
+                    }
+                });
+            }
+
+            formAutonomo.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const data = DB_AUTONOMO[idxAuto];
+                let errors = 0;
+                data.validaciones.forEach((val, i) => {
+                    const inputEl = document.getElementById(`input-auto-user-${i}`);
+                    if (!inputEl) return;
+                    if (val.regex.test(inputEl.value.trim().toLowerCase())) { inputEl.className = "input-connector input-connector--correct"; }
+                    else { inputEl.className = "input-connector input-connector--incorrect"; errors++; erroresAutonomo++; }
+                });
+                if (errors === 0) { feedAuto.textContent = "🎉 ¡Extraordinario conector aplicado!"; feedAuto.className = "feedback-box feedback-box--success"; btnNextAuto.disabled = false; }
+                else { feedAuto.textContent = "❌ Algunos conectores no estructuran el párrafo."; feedAuto.className = "feedback-box feedback-box--error"; }
+                actualizarCertificado();
+            });
+            btnNextAuto.addEventListener('click', () => { idxAuto = (idxAuto + 1) % DB_AUTONOMO.length; loadAutonomo(); });
+
+            /* ==========================================================================
+               LÓGICA ACTIVIDAD 3: QUIZ DETECTIVE (MULTIPLE CHOICE)
+               ========================================================================== */
+            let idxQuiz = 0, scoreQuiz = 0;
+            const quizWrapper = document.getElementById('quiz-wrapper');
+            const feedOrtho = document.getElementById('feed-ortografia');
+            const navInfoOrtho = document.getElementById('nav-info-ortografia');
+            const btnNextQuiz = document.getElementById('btn-next-quiz');
+
+            function loadQuiz() {
+                feedOrtho.style.display = "none"; btnNextQuiz.style.display = "none";
+                if (idxQuiz >= DB_ORTOGRAFIA.length) {
+                    quizWrapper.innerHTML = `
+                        <div class="results-display">
+                            <h3>🏆 Maratón Ortho Completado</h3>
+                            <div class="results-score">${scoreQuiz} / ${DB_ORTOGRAFIA.length}</div>
+                            <button type="button" class="btn btn--primary" id="btn-reset-quiz">Reiniciar Quiz</button>
+                        </div>`;
+                    document.getElementById('btn-reset-quiz').addEventListener('click', () => { idxQuiz=0; scoreQuiz=0; loadQuiz(); });
+                    return;
+                }
+                navInfoOrtho.textContent = `Pregunta ${idxQuiz + 1} de ${DB_ORTOGRAFIA.length}`;
+                const item = DB_ORTOGRAFIA[idxQuiz];
+                quizWrapper.innerHTML = `<div class="quiz-question">${item.q}</div><div id="quiz-opts"></div>`;
+                item.opt.forEach(o => {
+                    const btn = document.createElement('button'); btn.className = "btn btn--option"; btn.textContent = o;
+                    btn.addEventListener('click', () => {
+                        quizWrapper.querySelectorAll('.btn--option').forEach(b => b.disabled = true);
+                        if (o === item.ok) { btn.classList.add('btn--correct'); feedOrtho.className = "feedback-box feedback-box--success"; scoreQuiz++; }
+                        else { btn.classList.add('btn--incorrect'); feedOrtho.className = "feedback-box feedback-box--error"; erroresQuiz++; }
+                        feedOrtho.textContent = item.feed; feedOrtho.style.display = "block"; btnNextQuiz.style.display = "inline-flex";
+                        actualizarCertificado();
+                    });
+                    quizWrapper.querySelector('#quiz-opts').appendChild(btn);
+                });
+            }
+            btnNextQuiz.addEventListener('click', () => { idxQuiz++; loadQuiz(); });
+
+            /* ==========================================================================
+               LÓGICA ACTIVIDAD 4: LABORATORIO CORRECCIÓN FRONTAL
+               ========================================================================== */
+            const laboratorioTbody = document.getElementById('laboratorio-tbody');
+            const formLaboratorio = document.getElementById('form-laboratorio');
+            const feedLab = document.getElementById('feed-laboratorio');
+            const labScoreText = document.getElementById('laboratorio-score');
+
+            function inicializarLaboratorioOrtografico() {
+                laboratorioTbody.innerHTML = "";
+                labScoreText.textContent = `Palabras resueltas: 0 / ${DB_LABORATORIO.length}`;
+                feedLab.style.display = "none";
+
+                DB_LABORATORIO.forEach((item, index) => {
+                    const fila = document.createElement('tr');
+                    fila.innerHTML = `
+                        <td><span aria-describedby="regla-lab-${index}">${item.incorrecta}</span></td>
+                        <td>
+                            <input type="text" class="input-table-correct" id="input-lab-${index}" placeholder="Corrige en frente..." autocomplete="off">
+                        </td>
+                        <td><div class="badge-rule" id="regla-lab-${index}">Regla latente hasta validación.</div></td>
+                    `;
+                    laboratorioTbody.appendChild(fila);
+                });
+            }
+
+            formLaboratorio.addEventListener('submit', (e) => {
+                e.preventDefault();
+                let aciertos = 0;
+
+                DB_LABORATORIO.forEach((item, index) => {
+                    const inputUser = document.getElementById(`input-lab-${index}`);
+                    const badgeRule = document.getElementById(`regla-lab-${index}`);
+                    if (!inputUser) return;
+                    
+                    const respuestaEstudiante = inputUser.value.trim().toLowerCase();
+
+                    if (respuestaEstudiante === item.correcta.toLowerCase()) {
+                        inputUser.className = "input-table-correct input-table-correct--ok";
+                        badgeRule.innerHTML = `✅ <b>¡Correcto!</b> ${item.regla}`;
+                        badgeRule.style.color = "var(--color-success)";
+                        aciertos++;
+                    } else {
+                        inputUser.className = "input-table-correct input-table-correct--err";
+                        badgeRule.innerHTML = `❌ <b>Sugerencia:</b> Revisa la norma: ${item.regla}`;
+                        badgeRule.style.color = "var(--color-error)";
+                        erroresLaboratorio++;
+                    }
+                });
+
+                labScoreText.textContent = `Palabras resueltas: ${aciertos} / ${DB_LABORATORIO.length}`;
+
+                if (aciertos === DB_LABORATORIO.length) {
+                    feedLab.textContent = "🎉 ¡Extraordinario Maratón! Has corregido la lista completa sin fallos.";
+                    feedLab.className = "feedback-box feedback-box--success";
+                } else {
+                    feedLab.innerHTML = "⚠️ <b>Revisión completada:</b> Algunas palabras aún presentan inconsistencias. Verifica las celdas marcadas en rojo.";
+                    feedLab.className = "feedback-box feedback-box--error";
+                }
+                actualizarCertificado();
+            });
+
+            /* ==========================================================================
+               LÓGICA ACTIVIDAD 5: CONTROLADORES DEL TALLER DE REDACCIÓN
+               ========================================================================== */
+            const formRedaccion = document.getElementById('form-redaccion');
+            const feedRedaccion = document.getElementById('feed-redaccion');
+            const navInfoRedaccion = document.getElementById('nav-info-redaccion');
+
+            const camposTextarea = [
+                { id: 'write-inicio', counterId: 'count-inicio' },
+                { id: 'write-nudo', counterId: 'count-nudo' },
+                { id: 'write-final', counterId: 'count-final' }
+            ];
+
+            camposTextarea.forEach(campo => {
+                const el = document.getElementById(campo.id);
+                const counter = document.getElementById(campo.counterId);
+
+                el.addEventListener('input', () => {
+                    const texto = el.value.trim();
+                    const numPalabras = texto === "" ? 0 : texto.split(/\s+/).length;
+                    counter.textContent = `Palabras: ${numPalabras}`;
+                    
+                    let completados = 0;
+                    camposTextarea.forEach(c => {
+                        if (document.getElementById(c.id).value.trim().length > 3) completados++;
+                    });
+                    navInfoRedaccion.textContent = `Campos completados: ${completados} / 3`;
+                });
+            });
+
+            formRedaccion.addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                const txtInicio = document.getElementById('write-inicio').value.trim();
+                const txtNudo = document.getElementById('write-nudo').value.trim();
+                const txtFinal = document.getElementById('write-final').value.trim();
+
+                if (txtInicio.length < 10 || txtNudo.length < 10 || txtFinal.length < 10) {
+                    feedRedaccion.innerHTML = "❌ <b>¡Atención escritor!</b> Todas las secciones (Inicio, Nudo y Final) deben contener oraciones desarrolladas para poder imprimir el certificado.";
+                    feedRedaccion.className = "feedback-box feedback-box--error";
+                    return;
+                }
+
+                const conectoresInicio = /primer lugar|principio|hace mucho|érase una vez|había una vez/i;
+                const conectoresNudo = /sin embargo|no obstante|de repente|repentinamente|pero|por el contrario/i;
+                const conectoresFinal = /por lo tanto|en consecuencia|finalmente|por último|de este modo/i;
+                const erroresOrtograficosComunes = /tubo|bino|hiso|felíz|ager|habra|estavamos|atravez|llendo|aser|hai/i;
+
+                let feedbackMensaje = "<h3>📝 Reporte de Evaluación Estructural:</h3><br>";
+                let apto = true;
+
+                if (conectoresInicio.test(txtInicio)) feedbackMensaje += "✅ <b>Inicio magnífico:</b> Utilizaste conectores de apertura adecuados.<br>";
+                else feedbackMensaje += "⚠️ <b>Consejo para el Inicio:</b> Agrega conectores de apertura lógicos.<br>";
+
+                if (conectoresNudo.test(txtNudo)) feedbackMensaje += "✅ <b>Nudo bien estructurado:</b> Marcaste con fuerza el cambio o problema.<br>";
+                else feedbackMensaje += "⚠️ <b>Consejo para el Nudo:</b> Intenta usar conectores de oposición como 'Sin embargo'.<br>";
+
+                if (conectoresFinal.test(txtFinal)) feedbackMensaje += "✅ <b>Final concluyente:</b> Llevaste el desenlace a un cierre lógico.<br>";
+                else feedbackMensaje += "⚠️ <b>Consejo para el Final:</b> Cierra tu idea con conectores conclusivos.<br>";
+
+                const combinacionTotal = `${txtInicio} ${txtNudo} ${txtFinal}`;
+                if (erroresOrtograficosComunes.test(combinacionTotal)) {
+                    feedbackMensaje += "<br>❌ <b>Revisión Ortográfica:</b>¡Cuidado! Se detectaron palabras erróneas del laboratorio (ej. 'tubo', 'hiso').";
+                    apto = false;
+                } else {
+                    feedbackMensaje += "<br>✨ <b>Ortografía excelente:</b> No se hallaron descuidos previos en la redacción.";
+                }
+
+                feedRedaccion.innerHTML = feedbackMensaje;
+                feedRedaccion.className = apto ? "feedback-box feedback-box--success" : "feedback-box feedback-box--error";
+                
+                redaccionEvaluada = true;
+                document.getElementById('sec-certificado').style.display = "block";
+                actualizarCertificado();
+                
+                // Desplazamiento suave al certificado
+                document.getElementById('sec-certificado').scrollIntoView({ behavior: 'smooth' });
+            });
+
+            /* ==========================================================================
+               NUEVA LÓGICA: GENERACIÓN DINÁMICA DE CERTIFICADO Y RÚBRICA
+               ========================================================================== */
+            function actualizarCertificado() {
+                if(!redaccionEvaluada) return;
+
+                const introBox = document.getElementById('certificate-intro');
+                const listStrengths = document.getElementById('list-strengths');
+                const listImprovements = document.getElementById('list-improvements');
+
+                introBox.innerHTML = `<p>El estudiante completó la suite intensiva de desafíos lingüísticos. A continuación se despliega la rúbrica automatizada basada en el rendimiento interactivo:</p>`;
+                
+                listStrengths.innerHTML = "";
+                listImprovements.innerHTML = "";
+
+                // Evaluación Actividad 1
+                if(erroresConectores === 0) {
+                    listStrengths.innerHTML += "<li><b>Sintaxis de Conectores:</b> Emparejó bloques de cohesión textual con precisión absoluta desde el primer intento.</li>";
+                } else {
+                    listImprovements.innerHTML += `<li><b>Cohesión Estructural (Rúbrica: En Proceso):</b> Tuvo ${erroresConectores} reintentos en el Rompecabezas. Se sugiere reforzar nexos subordinados.</li>`;
+                }
+
+                // Evaluación Actividad 2
+                if(erroresAutonomo === 0) {
+                    listStrengths.innerHTML += "<li><b>Redacción Autónoma:</b> Identifica y aplica correctamente las familias semánticas según el contexto lógico.</li>";
+                } else {
+                    listImprovements.innerHTML += `<li><b>Generación Lingüística:</b> Registró desajustes contextuales. Requiere repasar la tipología de conectores (causa, oposición y adición).</li>`;
+                }
+
+                // Evaluación Actividad 3 y 4 (Ortografía Pura)
+                const totalOrtografiaErrores = erroresQuiz + erroresLaboratorio;
+                if(totalOrtografiaErrores === 0) {
+                    listStrengths.innerHTML += "<li><b>Ortografía Literal y Grafías:</b> Dominio total en raíces complejas (b/v, c/s/z, hache, acentuación de agudas).</li>";
+                } else {
+                    listImprovements.innerHTML += `<li><b>Ortografía Normativa (Rúbrica: Por Mejorar):</b> Presentó fallas en la discriminación homófona (tubo/tuvo, haber/abrir). Se aconseja lectura guiada.</li>`;
+                }
+
+                // Evaluación Actividad 5 (Redacción Estructural)
+                const txtInicio = document.getElementById('write-inicio').value.trim();
+                const txtNudo = document.getElementById('write-nudo').value.trim();
+                const txtFinal = document.getElementById('write-final').value.trim();
+                const combinacionTotal = `${txtInicio} ${txtNudo} ${txtFinal}`;
+                const erroresOrtograficosComunes = /tubo|bino|hiso|felíz|ager|habra|estavamos|atravez|llendo|aser|hai/i;
+
+                if (txtInicio.length >= 10 && txtNudo.length >= 10 && txtFinal.length >= 10 && !erroresOrtograficosComunes.test(combinacionTotal)) {
+                    listStrengths.innerHTML += "<li><b>Composición Narrativa:</b> Produce textos organizados respetando las tres pautas del canon literario (Inicio, Nudo, Desenlace).</li>";
+                } else {
+                    listImprovements.innerHTML += "<li><b>Transferencia Creativa:</b> Presentó reincidencias de vicios ortográficos al escribir de forma libre. Se sugiere doble auto-revisión de borradores.</li>";
+                }
+
+                // Si no hay elementos de mejora
+                if (listImprovements.innerHTML === "") {
+                    listImprovements.innerHTML = "<li><b>¡Excelente rendimiento!</b> No se registran fallos críticos. El estudiante domina los estándares correspondientes a la unidad didáctica.</li>";
+                }
+                if (listStrengths.innerHTML === "") {
+                    listStrengths.innerHTML = "<li>Unidad completada. Sigue ejercitando para desbloquear insignias de excelencia técnica.</li>";
+                }
+            }
+
+            /* ==========================================================================
+               ASISTENTE DE VOZ PANEL CONTROL
+               ========================================================================== */
+            const openVoiceBtn = document.getElementById('open-voice-btn');
+            const closeVoiceBtn = document.getElementById('close-voice-btn');
+            const voiceSidebar = document.getElementById('voice-sidebar');
+
+            openVoiceBtn.addEventListener('click', () => voiceSidebar.classList.add('voice-sidebar--open'));
+            closeVoiceBtn.addEventListener('click', () => voiceSidebar.classList.remove('voice-sidebar--open'));
+
+            // Lanzamiento Inicial
+            loadConectores();
+            loadAutonomo();
+            loadQuiz();
+            inicializarLaboratorioOrtografico();
+        });
+    </script>
+</body>
+</html>
